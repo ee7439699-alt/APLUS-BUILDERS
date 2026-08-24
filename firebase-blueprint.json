@@ -1,0 +1,144 @@
+{
+  "entities": {
+    "businesses": {
+      "title": "Business Listing",
+      "description": "Publicly visible business operator profiles for tourists.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "businessName": { "type": "string" },
+        "category": { "type": "string" },
+        "bio": { "type": "string" },
+        "email": { "type": "string" },
+        "officeLine": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "emergencyContact": { "type": "string" },
+        "pricingAmount": { "type": "number" },
+        "pricingCurrency": { "type": "string" },
+        "autoResponseEnabled": { "type": "boolean" },
+        "autoResponseMessage": { "type": "string" },
+        "autoResponseDelaySeconds": { "type": "number" },
+        "packageTier": { "type": "string" },
+        "verified": { "type": "boolean" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "ownerUid", "businessName", "category", "packageTier", "status"]
+    },
+    "business_private_data": {
+      "title": "Confidential Staff & Management Records",
+      "description": "Strictly private internal top management contacts and tour guides directory.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "managementContacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "role": { "type": "string" },
+              "phoneNumber": { "type": "string" },
+              "email": { "type": "string" }
+            }
+          }
+        },
+        "tourGuides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "certificationId": { "type": "string" },
+              "phoneNumber": { "type": "string" },
+              "specialization": { "type": "string" }
+            }
+          }
+        },
+        "internalWhatsAppGroups": {
+          "type": "object",
+          "properties": {
+            "escalationGroup": { "type": "string" },
+            "operationsGroup": { "type": "string" },
+            "tourGuidesGroup": { "type": "string" }
+          }
+        },
+        "emergencyEscalationWhatsAppGroupUrl": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["businessId"]
+    },
+    "emergency_escalations": {
+      "title": "Emergency & Guest Assistance Escalation",
+      "description": "Message-based urgent guest assistance requests routed to duty management.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "businessId": { "type": "string" },
+        "businessName": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "guestName": { "type": "string" },
+        "lodgeOrRoomNumber": { "type": "string" },
+        "callbackNumber": { "type": "string" },
+        "status": { "type": "string" },
+        "deliveredToWhatsApp": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "responseTimeMinutes": { "type": "number" },
+        "submittedAt": { "type": "string" },
+        "resolvedAt": { "type": "string" }
+      },
+      "required": ["id", "businessId", "subject", "message", "status", "submittedAt"]
+    },
+    "guest_evaluations": {
+      "title": "Guest Experience & Tour Guide Evaluation",
+      "description": "Feedback and ratings submitted by tourists via QR code or in-app evaluation form.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "businessId": { "type": "string" },
+        "businessName": { "type": "string" },
+        "teamServiceRating": { "type": "number" },
+        "foodQualityRating": { "type": "number" },
+        "guideKnowledgePassionRating": { "type": "number" },
+        "recommendToOthersRating": { "type": "number" },
+        "overallCampExperienceRating": { "type": "number" },
+        "hasGuideEvaluation": { "type": "boolean" },
+        "tourGuideId": { "type": "string" },
+        "tourGuideName": { "type": "string" },
+        "whatWeDidWell": { "type": "string" },
+        "whatWeCouldDoBetter": { "type": "string" },
+        "marketingSource": { "type": "string" },
+        "accommodationRating": { "type": "number" },
+        "cleanlinessRating": { "type": "number" },
+        "activitiesExcursionsRating": { "type": "number" },
+        "safetyRating": { "type": "number" },
+        "visitAgain": { "type": "string" },
+        "guestName": { "type": "string" },
+        "testimonialPermission": { "type": "boolean" },
+        "testimonialStatus": { "type": "string" },
+        "submittedAt": { "type": "string" }
+      },
+      "required": ["id", "businessId", "submittedAt", "teamServiceRating", "overallCampExperienceRating"]
+    },
+    "feedback_delivery_settings": {
+      "title": "Feedback Delivery Settings",
+      "description": "Operator channels for receiving instant guest evaluation alerts.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "enableBusinessEmail": { "type": "boolean" },
+        "enableWorkEmail": { "type": "boolean" },
+        "enableWhatsApp": { "type": "boolean" },
+        "enableInternalDashboard": { "type": "boolean" },
+        "enableManagementAlerts": { "type": "boolean" },
+        "enableTourGuideGroupAlerts": { "type": "boolean" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["businessId"]
+    }
+
+  }
+}

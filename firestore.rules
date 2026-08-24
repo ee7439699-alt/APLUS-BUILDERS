@@ -1,0 +1,163 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.email == 'ee7439699@gmail.com' ||
+        request.auth.token.email == 'admin@tourbots.com' ||
+        request.auth.token.role == 'admin' ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+        exists(/databases/$(database)/documents/admin_users/$(request.auth.uid))
+      );
+    }
+
+    // Businesses Collection (Public Operator Profiles)
+    match /businesses/{businessId} {
+      allow read: if true; // Publicly accessible to tourists
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (
+        request.auth.uid == resource.data.ownerUid || isAdmin()
+      ) && (
+        // Enforce businessName immutability
+        !('businessName' in request.resource.data) ||
+        request.resource.data.businessName == resource.data.businessName
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Business Private Data Collection (Top Management, Guides, Escalations)
+    match /business_private_data/{businessId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == businessId ||
+        request.auth.uid == get(/databases/$(database)/documents/businesses/$(businessId)).data.ownerUid ||
+        isAdmin()
+      );
+      allow write: if isAuthenticated() && (
+        request.auth.uid == businessId ||
+        request.auth.uid == get(/databases/$(database)/documents/businesses/$(businessId)).data.ownerUid ||
+        isAdmin()
+      );
+    }
+
+    // Business Requests & Upgrades
+    match /business_requests/{reqId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    match /package_upgrades/{upgradeId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    // Analytics Events
+    match /analytics_events/{eventId} {
+      allow create: if true;
+      allow read: if isAuthenticated();
+    }
+
+    // Guest Experience & Tour Guide Evaluations (Public submission via QR code)
+    match /guest_evaluations/{evalId} {
+      allow create: if true; // Public feedback without login requirement
+      allow read: if true;
+      allow update, delete: if isAuthenticated();
+    }
+
+    // Emergency & Guest Assistance (Message-Based Escalations)
+    match /emergency_escalations/{escalationId} {
+      allow create: if true; // Any guest can submit an emergency message immediately without login
+      allow read, update, delete: if isAuthenticated();
+    }
+
+    // Operator Feedback Delivery Settings
+    match /feedback_delivery_settings/{bizId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+
+    // Rooms & Safari Listings
+    match /listings/{listingId} {
+      allow read, create, update, delete: if true;
+    }
+
+    // Bookings
+    match /bookings/{bookingId} {
+      allow create, read, update: if true; // Tourists can book; operators can confirm/reject bookings
+      allow delete: if isAuthenticated();
+    }
+
+    // Notifications
+    match /notifications/{notificationId} {
+      allow read, create, update: if true;
+      allow delete: if isAuthenticated();
+    }
+
+    // Messages
+    match /messages/{messageId} {
+      allow create, read: if true; // Tourists can message operators
+      allow update, delete: if isAuthenticated();
+    }
+
+    // Reviews
+    match /reviews/{reviewId} {
+      allow create, read: if true;
+      allow update, delete: if isAuthenticated();
+    }
+
+    // Broadcasts & Users
+    match /broadcasts/{broadcastId} {
+      allow read, create, update: if true;
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId) || isAdmin();
+    }
+
+    // Admin Governance & Audit Collections
+    match /admin_users/{adminId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /admin_payments/{paymentId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /admin_support_tickets/{ticketId} {
+      allow create, read: if true;
+      allow update, delete: if isAuthenticated();
+    }
+
+    match /admin_audit_logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAuthenticated();
+      allow update, delete: if false; // Immutable audit log
+    }
+
+    match /botswana_locations/{locId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /featured_content/{contentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /system_health/{healthId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

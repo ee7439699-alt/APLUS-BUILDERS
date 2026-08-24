@@ -1,0 +1,10 @@
+{
+  "name": "Remix TourBots Botswana",
+  "description": "Botswana\u0027s premier tourism super app with smart AI travel assistant, lodge and safari explorer, Google Maps, and multi-dashboard management.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
